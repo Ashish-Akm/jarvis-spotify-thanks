@@ -3,155 +3,94 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jarvis x Spotify Connection</title>
+<title>Jarvis x Spotify Connected</title>
 <style>
-  /* ---------- Global Styling ---------- */
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
-  }
-
   body {
-    background: radial-gradient(circle at top right, #0f2027, #203a43, #2c5364);
-    color: #fff;
+    font-family: "Poppins", sans-serif;
+    background: #0b0c10;
+    color: #c5c6c7;
     height: 100vh;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-  }
-
-  /* ---------- Container ---------- */
-  .container {
+    flex-direction: column;
     text-align: center;
-    padding: 40px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 0 25px rgba(0, 255, 200, 0.3);
-    animation: fadeIn 1.5s ease forwards;
-    width: 90%;
-    max-width: 500px;
   }
 
-  .logo {
-    font-size: 2.2em;
-    font-weight: 600;
+  h1 {
     color: #00ffcc;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-size: 1.8rem;
     margin-bottom: 10px;
   }
 
-  .message {
-    font-size: 1.2em;
-    line-height: 1.5;
-    margin-top: 15px;
+  p {
+    font-size: 1rem;
+    color: #c5c6c7;
+    margin-bottom: 25px;
   }
 
   .loader {
-    margin: 30px auto;
-    width: 60px;
-    height: 60px;
+    border: 4px solid rgba(0,255,204,0.2);
+    border-top: 4px solid #00ffcc;
     border-radius: 50%;
-    border: 5px solid rgba(0,255,204,0.2);
-    border-top-color: #00ffcc;
+    width: 40px;
+    height: 40px;
     animation: spin 1s linear infinite;
   }
 
-  .redirect {
-    margin-top: 20px;
-    font-size: 1em;
-    color: #00ffcc;
-    opacity: 0.8;
-  }
-
-  .btn {
-    margin-top: 25px;
-    padding: 10px 25px;
-    font-size: 1em;
-    color: #fff;
-    background: linear-gradient(90deg, #00ffcc, #0066ff);
-    border: none;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 0 10px rgba(0,255,204,0.5);
-  }
-
-  .btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 20px rgba(0,255,204,0.7);
-  }
-
-  /* ---------- Animations ---------- */
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+  .countdown {
+    margin-top: 15px;
+    font-size: 0.95rem;
+    color: #66fcf1;
   }
 
-  @keyframes glowPulse {
-    0%, 100% { box-shadow: 0 0 15px rgba(0,255,204,0.5); }
-    50% { box-shadow: 0 0 25px rgba(0,255,204,0.8); }
+  .done {
+    font-size: 1.1rem;
+    color: #00ffcc;
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 1s ease;
   }
 
-  .glow {
-    animation: glowPulse 2s infinite;
-  }
-
-  /* ---------- Footer ---------- */
   footer {
     position: absolute;
     bottom: 15px;
     font-size: 0.85em;
-    color: rgba(255,255,255,0.6);
-  }
-
-  @media (max-width: 480px) {
-    .logo { font-size: 1.8em; }
-    .message { font-size: 1em; }
+    color: rgba(255,255,255,0.5);
   }
 </style>
 </head>
 <body>
-  <div class="container glow">
-    <div class="logo">Jarvis x Spotify</div>
-    <p class="message">Thank you for connecting Spotify with <strong>Jarvis AI</strong>.<br>
-    You can now enjoy seamless voice-controlled music playback!</p>
-    <div class="loader"></div>
-    <p class="redirect">Redirecting you to Jarvis Dashboard in <span id="countdown">5</span> seconds...</p>
-    <button class="btn" onclick="window.location.href='https://yourdashboardlink.com'">Go Now</button>
-  </div>
+  <h1>Thank You for Connecting Spotify with Jarvis</h1>
+  <p>Your connection was successful.</p>
+  <div class="loader" id="loader"></div>
+  <div class="countdown">Finalizing setup... <span id="timer">5</span> seconds</div>
+  <div class="done" id="doneText">All set! You can now close this tab.</div>
 
   <footer>Powered by Jarvis AI © 2025</footer>
 
   <script>
-    // Countdown + Redirect Logic
-    let timeLeft = 5;
-    const countdown = document.getElementById("countdown");
+    let countdown = 5;
+    const timerElement = document.getElementById("timer");
+    const doneText = document.getElementById("doneText");
+    const loader = document.getElementById("loader");
 
-    const timer = setInterval(() => {
-      timeLeft--;
-      countdown.textContent = timeLeft;
-      if (timeLeft <= 0) {
-        clearInterval(timer);
-        window.location.href = "https://yourdashboardlink.com"; // <-- Change this
+    const interval = setInterval(() => {
+      countdown--;
+      timerElement.textContent = countdown;
+
+      if (countdown <= 0) {
+        clearInterval(interval);
+        loader.style.display = "none";
+        doneText.style.opacity = "1";
+        document.querySelector(".countdown").textContent = "";
       }
     }, 1000);
-
-    // Subtle glowing effect for logo
-    const logo = document.querySelector('.logo');
-    let glow = 0;
-    setInterval(() => {
-      glow = (glow + 10) % 360;
-      logo.style.textShadow = `0 0 15px hsl(${glow}, 100%, 60%)`;
-    }, 100);
   </script>
 </body>
 </html>
